@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Frosty Lab - Premium Game & Music</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --accent: #38bdf8;
+            --glass: rgba(255, 255, 255, 0.1);
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            color: white;
+            overflow: hidden;
+        }
+
+        .game-box {
+            width: 850px;
+            height: 650px;
+            border: 4px solid var(--glass);
+            border-radius: 30px;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        /* RUE */
+        .street {
+            flex: 2;
+            background: linear-gradient(transparent 80%, rgba(255,255,255,0.05) 100%);
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            padding: 40px;
+            gap: 30px;
+        }
+
+        /* COMPTOIR */
+        .counter {
+            flex: 1;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding: 20px;
+            border-top: 2px solid var(--glass);
+        }
+
+        .bin {
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid rgba(0,0,0,0.2);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+            font-size: 14px;
+        }
+
+        .bin:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .bin:active { transform: translateY(2px); box-shadow: none; }
+
+        /* PARFUMS */
+        .v { background: #fef08a; color: #854d0e; } 
+        .f { background: #f87171; color: white; }   
+        .c { background: #78350f; color: white; }   
+        .o { background: #f8fafc; color: #64748b; } 
+        .k { background: #a16207; color: white; }   
+        .m { background: #fb923c; color: white; }   
+
+        /* CLIENTS */
+        .customer {
+            font-size: 80px;
+            position: relative;
+            animation: slideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .order {
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            color: #0f172a;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 800;
+            width: 85px;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            border: 2px solid var(--accent);
+        }
+
+        /* CORNET */
+        #cone-area {
+            position: absolute;
+            right: 50px;
+            bottom: 30%;
+        }
+
+        .scoop {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            margin-bottom: -40px;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.1);
+            animation: drop 0.2s ease-out;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        @keyframes drop {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* UI SYSTEM */
+        .ui { 
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0,0,0,0.2);
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.98);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        button {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 18px 50px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 22px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(56, 189, 248, 0.4); }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-jazzyfrenchy.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="game-box">
+        <div id="start" class="overlay">
+            <h1 style="font-size: 60px; margin-bottom: 0; letter-spacing: -2px;">FROSTY LAB</h1>
+            <p style="color: var(--accent); margin-bottom: 40px; font-weight: bold;">ALL NATURAL • FLAVOURED • FRESH</p>
+            <p id="final" style="margin-bottom: 30px; font-size: 18px;">Prêt à servir la ville ?</p>
+            <button onclick="play()">LANCER LE TRUCK</button>
+        </div>
+
+        <div class="ui">
+            <div>RECETTE: <span id="pts" style="color: var(--accent); transition: 0.2s inline-block">0</span> €</div>
+            <div>CLIENTS: <span id="num">0</span>/5</div>
+        </div>
+
+        <div class="street" id="street"></div>
+
+        <div id="cone-area">
+            <div id="stack" style="display:flex;flex-direction:column-reverse;margin-bottom: 10px;"></div>
+            <div style="font-size:90px; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.3))">🍦</div>
+        </div>
+
+        <div class="counter">
+            <div class="bin v" onclick="tap('Vanille', '#fef08a')">VANILLE</div>
+            <div class="bin f" onclick="tap('Fraise', '#f87171')">FRAISE</div>
+            <div class="bin c" onclick="tap('Chocolat', '#78350f')">CHOCO</div>
+            <div class="bin o" onclick="tap('Coco', '#f8fafc')">COCO</div>
+            <div class="bin k" onclick="tap('Café', '#a16207')">CAFÉ</div>
+            <div class="bin m" onclick="tap('Mangue', '#fb923c')">MANGUE</div>
+        </div>
+    </div>
+
+<script>
+    let score = 0, queue = [], current = [], active = false, timer, speed = 4000;
+    const items = ["Vanille", "Fraise", "Chocolat", "Coco", "Café", "Mangue"];
+    const people = ["👨‍🦰", "👧", "👮", "🐱", "🐶", "🦁", "🤖", "👽"];
+
+    // Chargement des sons
+    const sfxPop = new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3');
+    const sfxSuccess = new Audio('https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3');
+    const sfxError = new Audio('https://assets.mixkit.co/active_storage/sfx/1150/1150-preview.mp3');
+
+    function play() {
+        score = 0; queue = []; current = []; speed = 4500;
+        document.getElementById("pts").innerText = "0";
+        document.getElementById("start").style.display = "none";
+        document.getElementById("stack").innerHTML = "";
+        
+        // Lancer la musique
+        const music = document.getElementById("bgMusic");
+        music.volume = 0.2;
+        music.play().catch(e => console.log("Audio bloqué par le navigateur, cliquez à nouveau"));
+
+        active = true;
+        gen();
+    }
+
+    function gen() {
+        if (!active) return;
+        if (queue.length >= 5) return end("LA FILE EST TROP LONGUE !");
+        
+        let difficulty = score > 150 ? 3 : (score > 60 ? 2 : 1);
+        let numScoops = Math.floor(Math.random() * difficulty) + 1;
+        let cmd = [];
+        for(let i=0; i<numScoops; i++) cmd.push(items[Math.floor(Math.random()*6)]);
+        
+        queue.push({icon: people[Math.floor(Math.random()*people.length)], cmd: cmd});
+        draw();
+        speed = Math.max(1300, speed * 0.97);
+        timer = setTimeout(gen, speed);
+    }
+
+    function draw() {
+        const s = document.getElementById("street");
+        s.innerHTML = "";
+        queue.forEach(q => {
+            const d = document.createElement("div");
+            d.className = "customer";
+            d.innerHTML = `<div class="order">${q.cmd.map(c => `• ${c}`).join("<br>")}</div>${q.icon}`;
+            s.appendChild(d);
+        });
+        document.getElementById("num").innerText = queue.length;
+    }
+
+    function tap(name, color) {
+        if (!active || queue.length === 0) return;
+        
+        // Son de la boule
+        sfxPop.currentTime = 0;
+        sfxPop.play();
+
+        current.push(name);
+        const b = document.createElement("div");
+        b.className = "scoop";
+        b.style.backgroundColor = color;
+        document.getElementById("stack").appendChild(b);
+
+        let targetCmd = queue[0].cmd;
+
+        // Erreur
+        if (current[current.length-1] !== targetCmd[current.length-1]) {
+            sfxError.play();
+            score = Math.max(0, score - 5);
+            document.getElementById("pts").innerText = score;
+            resetCone();
+            return;
+        }
+
+        // Succès d'un cornet complet
+        if (current.length === targetCmd.length) {
+            sfxSuccess.play();
+            score += 10 + (targetCmd.length * 5);
+            queue.shift();
+            
+            // Animation score
+            const scoreDisplay = document.getElementById("pts");
+            scoreDisplay.innerText = score;
+            scoreDisplay.style.color = "#10b981";
+            
+            setTimeout(() => {
+                scoreDisplay.style.color = "#38bdf8";
+                resetCone();
+                draw();
+            }, 250);
+        }
+    }
+
+    function resetCone() {
+        current = [];
+        document.getElementById("stack").innerHTML = "";
+    }
+
+    function end(m) {
+        active = false;
+        clearTimeout(timer);
+        document.getElementById("bgMusic").pause();
+        document.getElementById("start").style.display = "flex";
+        document.getElementById("final").innerHTML = `<span style="color:#ef4444; font-weight:bold">${m}</span><br><br>RECETTE TOTALE: <span style="font-size:30px">${score}€</span>`;
+    }
+</script>
+</body>
+</html>
